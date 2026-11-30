@@ -430,4 +430,80 @@ class ByproductRecipesTest {
         assertTrue(zhStone.contains("\"manual.workingmedium.page.37\""), zhStone);
         assertTrue(enStone.contains("\"manual.workingmedium.page.37\""), enStone);
     }
+
+    @Test
+    void leftoverFamilyRecipesFrom02618AreShipped() throws Exception {
+        for (int grade = 2; grade <= 5; grade++) {
+            assertTrue(Files.notExists(recipe("valve_g" + grade + ".json")),
+                    "stale expensive vane-pump duplicate valve_g" + grade + ".json must be gone");
+            String pump = Files.readString(recipe("pump_g" + grade + ".json"));
+            assertTrue(pump.contains("minecraft:crafting_shaped"), pump);
+            assertTrue(pump.contains("workingmedium:g" + grade + "_tube"), pump);
+            assertTrue(pump.contains("workingmedium:g" + grade + "_pump"), pump);
+        }
+        int pumpCrafts = 0;
+        try (var paths = Files.list(Path.of("src/main/resources/data/workingmedium/recipe"))) {
+            for (Path path : paths.toList()) {
+                if (!path.getFileName().toString().endsWith(".json")) {
+                    continue;
+                }
+                String body = Files.readString(path);
+                if (!body.contains("minecraft:crafting_shaped")) {
+                    continue;
+                }
+                if (body.contains("\"id\": \"workingmedium:g2_pump\"")
+                        || body.contains("\"id\": \"workingmedium:g3_pump\"")
+                        || body.contains("\"id\": \"workingmedium:g4_pump\"")
+                        || body.contains("\"id\": \"workingmedium:g5_pump\"")) {
+                    pumpCrafts++;
+                }
+            }
+        }
+        assertEquals(4, pumpCrafts);
+
+        String[] colors = {
+                "white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",
+                "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"
+        };
+        for (String color : colors) {
+            assertRecipe("wash_glass_" + color + ".json", "washer_tower",
+                    "minecraft:" + color + "_stained_glass", "minecraft:glass");
+            assertRecipe("wash_glass_pane_" + color + ".json", "washer_tower",
+                    "minecraft:" + color + "_stained_glass_pane", "minecraft:glass_pane");
+        }
+
+        String zh = Files.readString(Path.of("src/main/resources/assets/workingmedium/lang/zh_cn.json"));
+        String en = Files.readString(Path.of("src/main/resources/assets/workingmedium/lang/en_us.json"));
+        assertTrue(zh.contains("\"manual.workingmedium.page.38\""), zh);
+        assertTrue(en.contains("\"manual.workingmedium.page.38\""), en);
+        assertTrue(zh.contains("染色玻璃和染色玻璃板会洗回普通玻璃或普通玻璃板"), zh);
+        assertTrue(en.contains("Stained glass and stained glass panes wash back to clear glass or a clear pane"), en);
+        assertTrue(zh.contains("已经去掉贵的那条，只保留四件零件的配方"), zh);
+        assertTrue(en.contains("The expensive leftovers are gone, so only the four-part recipe remains"), en);
+    }
+
+    @Test
+    void leftoverFamilyRecipesFrom02619AreShipped() throws Exception {
+        assertRecipe("crush_honey_block.json", "impact_crusher",
+                "minecraft:honey_block", "minecraft:honey_bottle", "\"count\": 4");
+        assertRecipe("crush_white_wool.json", "impact_crusher",
+                "minecraft:white_wool", "minecraft:string", "\"count\": 4");
+        assertRecipe("wash_sponge.json", "washer_tower",
+                "minecraft:sponge", "minecraft:water", "minecraft:wet_sponge");
+
+        String zh = Files.readString(Path.of("src/main/resources/assets/workingmedium/lang/zh_cn.json"));
+        String en = Files.readString(Path.of("src/main/resources/assets/workingmedium/lang/en_us.json"));
+        assertTrue(zh.contains("\"manual.workingmedium.page.39\""), zh);
+        assertTrue(en.contains("\"manual.workingmedium.page.39\""), en);
+        assertTrue(zh.contains("蜂蜜块打成四份蜂蜜瓶"), zh);
+        assertTrue(en.contains("honey block into four honey bottles"), en);
+        assertTrue(zh.contains("白色羊毛也能打成四根线"), zh);
+        assertTrue(en.contains("White wool also breaks into four pieces of string"), en);
+        assertTrue(zh.contains("干海绵浸湿成湿海绵"), zh);
+        assertTrue(en.contains("wet a dry sponge into a wet sponge"), en);
+        assertTrue(zh.contains("草方块、菌丝和灰化土"), zh);
+        assertTrue(en.contains("grass blocks, mycelium and podzol"), en);
+        assertTrue(zh.contains("荧石、紫水晶块、石英块、蜜脾块和蜂蜜块能打回四份"), zh);
+        assertTrue(en.contains("honeycomb blocks and honey blocks break back into four pieces"), en);
+    }
 }
